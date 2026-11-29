@@ -29,7 +29,11 @@ final class FramePipeline {
         let scaled = visionScaler.scale(frame.pixelBuffer) ?? frame.pixelBuffer
         vision.send(scaled)
 
+        #if APPCLIP
+        var parameters = FrameEnhancer.Parameters()
+        #else
         var parameters = lighting.process(frame)
+        #endif
 
         guard renderer.isReady, let queue, let commandBuffer = queue.makeCommandBuffer() else { return }
         let zoom = renderer.zoom
