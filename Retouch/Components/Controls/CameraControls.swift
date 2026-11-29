@@ -150,7 +150,7 @@ struct CameraControls: View {
     }
 
     private func picker(width: CGFloat) -> some View {
-        HorizontalPicker(items: FacePart.allCases, selection: $part, swipe: swipe, width: width,
+        HorizontalPicker(items: FacePart.pickerCases, selection: $part, swipe: swipe, width: width,
                          padding: pickerSlotPadding, height: height, expandedHeight: expandedHeight,
                          expandedWidth: expandsPicker && availableWidth > 0 ? availableWidth : nil,
                          title: pickerTitle)
