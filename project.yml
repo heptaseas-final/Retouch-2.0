@@ -34,7 +34,6 @@ targets:
     sources:
       - path: Retouch
       - path: RetouchWidgetExt/OpenRetouchIntent.swift
-      - path: Config/MixpanelConfig.plist
     dependencies:
       - target: RetouchWidgetExt
       - target: RetouchClip
@@ -49,7 +48,7 @@ targets:
 
         # Info.plist
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_FILE: Config/Retouch-Info.plist
+        INFOPLIST_FILE: Config/MixpanelConfig.plist
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
@@ -132,7 +131,6 @@ targets:
     platform: iOS
     sources:
       - path: Retouch
-      - path: Config/MixpanelConfig.plist
     dependencies:
       - package: Mixpanel
     entitlements:
@@ -150,7 +148,7 @@ targets:
         SKIP_INSTALL: YES
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APPCLIP"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_FILE: Config/Retouch-Info.plist
+        INFOPLIST_FILE: Config/MixpanelConfig.plist
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
