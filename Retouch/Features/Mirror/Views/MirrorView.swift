@@ -101,7 +101,7 @@ struct MirrorView: View {
                 part: Binding(get: { viewModel.selectedPart }, set: viewModel.select),
                 lightMode: Binding(get: { viewModel.lightMode }, set: viewModel.setLightMode),
                 swipe: pickerSwipe,
-                isLightDocked: lightDock == .docked,
+                isLightDocked: !isAppClip && lightDock == .docked,
                 lightOffset: lightDock == .docked ? lightDrag : .zero,
                 onLightLiftDrag: liftDragChanged,
                 onLightLiftEnd: liftEnded,
@@ -231,9 +231,17 @@ struct MirrorView: View {
         }
     }
 
+    private var isAppClip: Bool {
+        #if APPCLIP
+        return true
+        #else
+        return false
+        #endif
+    }
+    
     @ToolbarContentBuilder
     private var settingsToolbar: some ToolbarContent {
-        if showsControls, viewModel.permission != .denied, let onReplayTutorial {
+        if !isAppClip, showsControls, viewModel.permission != .denied, let onReplayTutorial {
             ToolbarItem(placement: .topBarTrailing) {
                 SettingsMenu(isLargerButtons: Binding(get: { viewModel.isLargerButtons }, set: setLargerButtons),
                              lightPlacement: Binding(get: { lightDock.placement }, set: chooseLightPlacement),

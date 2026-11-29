@@ -244,7 +244,9 @@ final class MirrorViewModel {
     func pinchEnded() {
         zoom.pinchEnded()
         analytics.pinchEnded(scale: Double(zoomState.scale))
+        #if !APPCLIP
         if selectedPart == .face { selectedPart = .smile }
+        #endif
     }
 
     func cameraStateDidChange(from old: CameraState, to new: CameraState) {

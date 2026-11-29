@@ -148,8 +148,16 @@ final class LightingService: LightingServicing, CameraLifecycleListening {
         if manualBrightness == nil { applyAutoLight() }
     }
 
+    private static var isAppClip: Bool {
+        #if APPCLIP
+        return true
+        #else
+        return false
+        #endif
+    }
+    
     private func applyBrightness() {
-        guard isAppActive else { return }
+        guard isAppActive, !Self.isAppClip else { return }
         if let manualBrightness {
             brightnessController.ramp(to: manualBrightness)
             let baseline = Double(brightnessController.baseline)

@@ -71,6 +71,14 @@ struct CameraControls: View {
         flashEmphasis == .dimmed && lightColorEmphasis == .dimmed ? .dimmed : .normal
     }
 
+    private var showsLightButton: Bool {
+        #if APPCLIP
+        return false
+        #else
+        return isLightDocked
+        #endif
+    }
+    
     private var fittedPickerWidth: CGFloat {
         guard availableWidth > 0 else { return pickerWidth }
         let minSideColumn = height - 2 * (columnSpacing - minControlGap)
@@ -92,7 +100,7 @@ struct CameraControls: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: columnSpacing) {
             ZStack {
-                if isLightDocked {
+                if showsLightButton {
                     LightModeButton(mode: $lightMode, onChange: onLightTap, nextMode: nextLightMode, size: height,
                                     onLiftDrag: onLightLiftDrag, onLiftEnd: onLightLiftEnd,
                                     moveActions: lightMoveActions,
