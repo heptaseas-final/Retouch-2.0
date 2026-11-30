@@ -1,17 +1,17 @@
 import SwiftUI
 
 struct MirrorView: View {
-    @State private var viewModel: MirrorViewModel
+    @State var viewModel: MirrorViewModel
     @Environment(\.scenePhase) private var scenePhase
     @State private var pickerSwipe = PickerSwipe()
-    @State private var lightDock: LightDock
-    @Environment(\.isLargerButtons) private var isLargerButtons
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var lightDrag: CGSize = .zero
-    @State private var isDraggingLight = false
-    @State private var screenFrame: CGRect = .zero
-    @State private var dockSlotCenter: CGPoint = .zero
+    @State var lightDock: LightDock
+    @Environment(\.isLargerButtons) var isLargerButtons
+    @Environment(\.dynamicTypeSize) var typeSize
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @State var lightDrag: CGSize = .zero
+    @State var isDraggingLight = false
+    @State var screenFrame: CGRect = .zero
+    @State var dockSlotCenter: CGPoint = .zero
     @State private var isPickerFullWidth = false
     @State private var dockBeforeFullWidth: LightDock?
     private let showsControls: Bool
@@ -115,99 +115,11 @@ struct MirrorView: View {
         .padding(.bottom, 8)
     }
 
-    private var lightButtonSize: CGFloat {
-        LargerButtons.controlSize(isLarger: isLargerButtons, typeSize: typeSize)
-    }
-    private static let sideMargin: CGFloat = 16
-    private static let dockZoneHeight: CGFloat = 120
+    static let sideMargin: CGFloat = 16
     private static let bannerTrailing: CGFloat = 82
-
-    @ViewBuilder
-    private var sideLightButton: some View {
-        if case let .side(edge) = lightDock {
-            GeometryReader { geo in
-                let size = lightButtonSize
-                let half = Self.sideMargin + size / 2
-                LightModeButton(mode: Binding(get: { viewModel.lightMode }, set: viewModel.setLightMode), size: size,
-                                onLiftDrag: liftDragChanged, onLiftEnd: liftEnded,
-                                moveActions: moveActions(from: lightDock))
-                    .frame(height: size * 3, alignment: .bottom)
-                    .position(x: edge == .trailing ? geo.size.width - half : half,
-                              y: geo.size.height / 2 - size)
-                    .offset(lightDrag)
-            }
-            .transition(.identity)
-        }
-    }
-
-    private func moveActions(from current: LightDock) -> [(label: String, perform: () -> Void)] {
-        let targets: [(dock: LightDock, name: String)] = [(.side(edge: .leading), "left"),
-                                                          (.side(edge: .trailing), "right"), (.docked, "bottom")]
-        return targets
-            .filter { $0.dock != current }
-            .map { target in ("Move to \(target.name)", { moveByVoiceOver(to: target.dock, named: target.name, from: current) }) }
-    }
-
-    private func moveByVoiceOver(to target: LightDock, named name: String, from current: LightDock) {
-        move(to: target, from: center(of: current))
-        announceLightMoved(to: target)
-    }
-
-    private func announceLightMoved(to dock: LightDock) {
-        var announcement = AttributedString("Light button moved to \(dock.placement.rawValue)")
-        announcement.accessibilitySpeechAnnouncementPriority = .high
-        AccessibilityNotification.Announcement(announcement).post()
-    }
-
-    private func chooseLightPlacement(_ placement: LightPlacement) {
-        let target = LightDock(placement)
-        guard target != lightDock else { return }
-        move(to: target, from: center(of: lightDock))
-        announceLightMoved(to: target)
-    }
 
     private func setLargerButtons(_ isOn: Bool) {
         withAnimation(.snappy) { viewModel.setLargerButtons(isOn) }
-    }
-
-    private func sideCenter(_ edge: HorizontalEdge) -> CGPoint {
-        let half = Self.sideMargin + lightButtonSize / 2
-        return CGPoint(x: edge == .trailing ? screenFrame.maxX - half : screenFrame.minX + half, y: screenFrame.midY)
-    }
-
-    private func center(of dock: LightDock) -> CGPoint {
-        switch dock {
-        case .docked: dockSlotCenter
-        case .side(let edge): sideCenter(edge)
-        }
-    }
-
-    private func liftDragChanged(_ translation: CGSize) {
-        isDraggingLight = true
-        lightDrag = translation
-    }
-
-    private func liftEnded(_ translation: CGSize) {
-        let start = center(of: lightDock)
-        let drop = CGPoint(x: start.x + translation.width, y: start.y + translation.height)
-        let draggedDown = translation.height > 60 && translation.height > abs(translation.width)
-        let wantsDock = draggedDown || drop.y > screenFrame.maxY - Self.dockZoneHeight
-        let target: LightDock = wantsDock
-            ? .docked
-            : .side(edge: drop.x < screenFrame.midX ? .leading : .trailing)
-        move(to: target, from: drop)
-        isDraggingLight = false
-    }
-
-    private func move(to target: LightDock, from drop: CGPoint) {
-        let destination = center(of: target)
-        lightDock = target
-        viewModel.setLightPlacement(target.placement)
-        guard !reduceMotion else { return lightDrag = .zero }
-        lightDrag = CGSize(width: drop.x - destination.x, height: drop.y - destination.y)
-        Task { @MainActor in
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { lightDrag = .zero }
-        }
     }
 
     @ViewBuilder
@@ -269,26 +181,5 @@ struct MirrorView: View {
         viewModel.cameraState == .failed
             || visibleStatus != nil
             || (showsControls && clipReview?.notice == .saved)
-    }
-}
-
-enum LightDock: Equatable {
-    case docked
-    case side(edge: HorizontalEdge)
-
-    init(_ placement: LightPlacement) {
-        switch placement {
-        case .bottom: self = .docked
-        case .left: self = .side(edge: .leading)
-        case .right: self = .side(edge: .trailing)
-        }
-    }
-
-    var placement: LightPlacement {
-        switch self {
-        case .docked: .bottom
-        case .side(.leading): .left
-        case .side(.trailing): .right
-        }
     }
 }
