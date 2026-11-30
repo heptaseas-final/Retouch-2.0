@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-struct CameraControlRailOpen: View {
+struct CameraControlRailOpen<Settings: View>: View {
     @Binding var part: FacePart
     @Binding var lightMode: LightMode
     @Binding var isOverallOn: Bool
@@ -9,6 +9,7 @@ struct CameraControlRailOpen: View {
     var nextLightMode: (LightMode) -> LightMode = { $0.next }
     var onLightTap: ((LightMode) -> Void)?
     var isOverallEnabled = true
+    @ViewBuilder var settings: () -> Settings
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.isLargerButtons) private var isLargerButtons
@@ -35,6 +36,7 @@ struct CameraControlRailOpen: View {
 
     var body: some View {
         VStack(spacing: MirrorLayoutConfig.railSpacing) {
+            settings()
             OverallViewButton(isOn: $isOverallOn, size: controlHeight)
                 .disabled(!isOverallEnabled)
                 .opacity(isOverallEnabled ? 1 : 0.5)
@@ -70,6 +72,7 @@ struct CameraControlRailOpen: View {
     @Previewable @State var isOverall = false
     ZStack {
         Color.gray.ignoresSafeArea()
-        CameraControlRailOpen(part: $part, lightMode: $mode, isOverallOn: $isOverall, swipe: PickerSwipe())
+        CameraControlRailOpen(part: $part, lightMode: $mode, isOverallOn: $isOverall,
+                              swipe: PickerSwipe()) { EmptyView() }
     }
 }

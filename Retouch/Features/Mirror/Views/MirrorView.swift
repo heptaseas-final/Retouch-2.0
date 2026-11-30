@@ -161,7 +161,9 @@ struct MirrorView: View {
                     lightMode: Binding(get: { viewModel.lightMode }, set: viewModel.setLightMode),
                     isOverallOn: Binding(get: { viewModel.isOverallOn }, set: viewModel.setOverall),
                     swipe: pickerSwipe
-                )
+                ) {
+                    settingsMenu(size: lightButtonSize)
+                }
             } else {
                 landscapeBar
                 CameraControlRail(part: Binding(get: { viewModel.selectedPart }, set: viewModel.select),
