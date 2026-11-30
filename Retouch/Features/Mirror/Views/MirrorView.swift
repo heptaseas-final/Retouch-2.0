@@ -50,6 +50,7 @@ struct MirrorView: View {
                           controls
                               .transition(.opacity)
                       }
+                      .ignoresSafeArea(.container, edges: isDuoClosedPortrait ? .horizontal : [])
                       .accessibilityHidden(isClipPreviewing)
                   }
                   sideLightButton
