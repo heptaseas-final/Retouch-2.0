@@ -62,7 +62,7 @@ struct MirrorView: View {
         .pickerSwipe(pickerSwipe, isEnabled: showsControls && viewModel.permission != .denied && viewModel.cameraState != .failed && !isDraggingLight)
         .sensoryFeedback(.impact(weight: .medium), trigger: lightDock)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { screenFrame = $0 }
-        .onGeometryChange(for: MirrorLayout.self) { MirrorLayout.resolve(size: $0.size, safeArea: $0.safeAreaInsets) } action: { layout = $0 }
+        .onGeometryChange(for: MirrorLayout.self) { MirrorLayout.resolve(size: $0.size) } action: { layout = $0 }
         .animation(.easeInOut, value: showsControls)
         .task { await viewModel.start() }
         .onChange(of: scenePhase) { _, phase in
