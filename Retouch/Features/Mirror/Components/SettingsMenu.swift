@@ -4,12 +4,18 @@ struct SettingsMenu: View {
     @Binding var isLargerButtons: Bool
     @Binding var lightPlacement: LightPlacement
     var showsLightPlacement = true
+    var size: CGFloat = 44
     let onAddToLockScreen: () -> Void
     let onReplayTutorial: () -> Void
 
     @State private var pendingLargerButtons: Bool?
 
     private let menuCloseDelay: Duration = .milliseconds(400)
+    private let defaultSize: CGFloat = 44
+
+    private var iconFont: Font {
+        size == defaultSize ? .title3 : .system(size: (size - 8) * 0.45, weight: .semibold)
+    }
 
     var body: some View {
         Menu {
@@ -28,9 +34,9 @@ struct SettingsMenu: View {
         } label: {
             Label("Settings", systemImage: "gearshape.fill")
                 .labelStyle(.iconOnly)
-                .font(.title3)
+                .font(iconFont)
                 .foregroundStyle(Color.appMagenta)
-                .frame(width: 44, height: 44)
+                .frame(width: size, height: size)
                 .controlGlass()
                 .lightOnGlassSystems()
         }

@@ -16,6 +16,7 @@ final class MirrorViewModel {
     private(set) var shownGlowLevel = 0.0
 
     @ObservationIgnored let renderer: MirrorRenderer
+    @ObservationIgnored let fullFaceRenderer: MirrorRenderer?
     @ObservationIgnored private let camera: CameraServicing
     @ObservationIgnored private let lighting: LightingServicing
     @ObservationIgnored private let zoom: ZoomServicing
@@ -32,13 +33,15 @@ final class MirrorViewModel {
     @ObservationIgnored private var wasOverallShowing = false
 
     init(camera: CameraServicing, lighting: LightingServicing, zoom: ZoomServicing,
-         zoomStore: ZoomStore, renderer: MirrorRenderer, settings: MirrorSettingsStoring,
+         zoomStore: ZoomStore, renderer: MirrorRenderer, fullFaceRenderer: MirrorRenderer? = nil,
+         settings: MirrorSettingsStoring,
          analytics: AnalyticsRecording, shortcutPrompt: ShortcutPromptServicing) {
         self.camera = camera
         self.lighting = lighting
         self.zoom = zoom
         self.zoomStore = zoomStore
         self.renderer = renderer
+        self.fullFaceRenderer = fullFaceRenderer
         self.settings = settings
         self.analytics = analytics
         self.shortcutPrompt = shortcutPrompt

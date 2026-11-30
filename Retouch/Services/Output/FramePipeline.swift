@@ -5,6 +5,7 @@ import VideoToolbox
 
 final class FramePipeline {
     let renderer: MirrorRenderer
+    let fullFaceRenderer: MirrorRenderer
     let vision = FrameForwarder()
     var onOutputFrame: ((CIImage, TimeInterval) -> Void)?
 
@@ -21,6 +22,8 @@ final class FramePipeline {
         let device = MTLCreateSystemDefaultDevice()
         self.lighting = lighting
         renderer = MirrorRenderer(device: device)
+        fullFaceRenderer = MirrorRenderer(device: device)
+        fullFaceRenderer.zoom = ZoomState(scale: ZoomTuning.fullFaceZoom)
         queue = device?.makeCommandQueue()
         enhancer = device.flatMap { FrameEnhancer(device: $0) }
     }
@@ -35,7 +38,9 @@ final class FramePipeline {
         var parameters = lighting.process(frame)
         #endif
 
-        guard renderer.isReady, let queue, let commandBuffer = queue.makeCommandBuffer() else { return }
+        let primaryReady = renderer.isReady
+        let secondaryReady = fullFaceRenderer.isReady
+        guard primaryReady || secondaryReady, let queue, let commandBuffer = queue.makeCommandBuffer() else { return }
         let zoom = renderer.zoom
         lighting.zoomScale = Float(zoom.scale)
         
@@ -66,7 +71,15 @@ final class FramePipeline {
         let held = faceLock.update(scaled, time: frame.time, isActive: lockActive, canEngage: atFullFace)
         let stabilize = ZoomTuning.trackEnabled && zoom.scale > 1.001 && !faceLock.isEngaged
         let shake = stabilizer.update(scaled, time: frame.time, scale: Double(zoom.scale), active: stabilize)
-        renderer.render(output, zoom: zoom, stabilization: shake, faceLock: held, commandBuffer: commandBuffer)
+        if primaryReady {
+            renderer.render(output, zoom: zoom, stabilization: shake, faceLock: held,
+                            commandBuffer: commandBuffer, commits: false)
+        }
+        if secondaryReady {
+            fullFaceRenderer.render(output, zoom: fullFaceRenderer.zoom, stabilization: .zero, faceLock: nil,
+                                    commandBuffer: commandBuffer, commits: false)
+        }
+        commandBuffer.commit()
         onOutputFrame?(output, frame.time)
     }
 }

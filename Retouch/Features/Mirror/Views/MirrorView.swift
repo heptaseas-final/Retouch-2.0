@@ -13,6 +13,8 @@ struct MirrorView: View {
     @State var screenFrame: CGRect = .zero
     @State var dockSlotCenter: CGPoint = .zero
     @State var layout: MirrorLayout = .stacked
+    @State private var viewSize: CGSize = .zero
+    @State private var hingePosture: MirrorHingePosture = .closed
     @State private var isPickerFullWidth = false
     @State private var dockBeforeFullWidth: LightDock?
     private let showsControls: Bool
@@ -34,9 +36,10 @@ struct MirrorView: View {
             if viewModel.permission == .denied {
                 CameraPermissionDeniedView(onOpenSettings: viewModel.openSettings)
             } else {
-                ZoomableCameraPreview(viewModel: viewModel, announcesZoom: showsControls)
+                ZoomableCameraPreview(viewModel: viewModel, announcesZoom: showsControls, splitLayout: splitLayout)
                     .accessibilityHidden(isClipPreviewing)
-                MirrorGlowLayer(viewModel: viewModel)
+                MirrorGlowLayer(viewModel: viewModel, splitLayout: splitLayout,
+                                usesOpenRingLight: hingePosture.isInnerDisplay)
                 cameraStateOverlay
                     .accessibilityHidden(isClipPreviewing || !hasStateOverlayContent)
                 if showsControls, viewModel.cameraState != .failed {
@@ -62,7 +65,11 @@ struct MirrorView: View {
         .pickerSwipe(pickerSwipe, isEnabled: showsControls && viewModel.permission != .denied && viewModel.cameraState != .failed && !isDraggingLight)
         .sensoryFeedback(.impact(weight: .medium), trigger: lightDock)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { screenFrame = $0 }
-        .onGeometryChange(for: MirrorLayout.self) { MirrorLayout.resolve(size: $0.size) } action: { layout = $0 }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+            viewSize = size
+            layout = MirrorLayout.resolve(size: size)
+        }
+        .onHingePostureChange { hingePosture = $0 }
         .animation(.easeInOut, value: showsControls)
         .task { await viewModel.start() }
         .onChange(of: scenePhase) { _, phase in
@@ -101,6 +108,28 @@ struct MirrorView: View {
 
     private var isStacked: Bool { layout == .stacked }
 
+    private var isFullOpenLandscape: Bool {
+        MirrorLayout.usesOpenRail(size: viewSize, posture: hingePosture)
+    }
+
+    private var splitLayout: MirrorSplitLayout {
+        MirrorSplitLayout.resolve(
+            isHalfOpen: hingePosture.isHalfOpen,
+            isFullFaceSelected: viewModel.selectedPart == .smile,
+            size: viewSize
+        )
+    }
+
+    private var showsSettingsMenu: Bool {
+        !isAppClip && showsControls && viewModel.permission != .denied && onReplayTutorial != nil
+    }
+
+    private var landscapePickerTrailingInset: CGFloat {
+        showsSettingsMenu
+            ? Self.sideMargin + lightButtonSize + 20
+            : MirrorLayoutConfig.railMargin
+    }
+
     private var controls: some View {
         VStack {
             Spacer()
@@ -126,9 +155,20 @@ struct MirrorView: View {
     @ViewBuilder
     private var controlRail: some View {
         if let edge = layout.railEdge {
-            CameraControlRail(part: Binding(get: { viewModel.selectedPart }, set: viewModel.select),
-                              swipe: pickerSwipe, edge: edge)
-            landscapeBar
+            if isFullOpenLandscape {
+                CameraControlRailOpen(
+                    part: Binding(get: { viewModel.selectedPart }, set: viewModel.select),
+                    lightMode: Binding(get: { viewModel.lightMode }, set: viewModel.setLightMode),
+                    isOverallOn: Binding(get: { viewModel.isOverallOn }, set: viewModel.setOverall),
+                    swipe: pickerSwipe
+                )
+            } else {
+                landscapeBar
+                CameraControlRail(part: Binding(get: { viewModel.selectedPart }, set: viewModel.select),
+                                  swipe: pickerSwipe, edge: edge,
+                                  splitLayout: splitLayout,
+                                  trailingInset: landscapePickerTrailingInset)
+            }
         }
     }
 
@@ -143,7 +183,7 @@ struct MirrorView: View {
                                     size: lightButtonSize, axis: .horizontal)
                 }
                 Spacer()
-                settingsMenu
+                settingsMenu(size: lightButtonSize)
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 8)
@@ -187,11 +227,12 @@ struct MirrorView: View {
     }
     
     @ViewBuilder
-    private var settingsMenu: some View {
+    private func settingsMenu(size: CGFloat = 44) -> some View {
         if !isAppClip, showsControls, viewModel.permission != .denied, let onReplayTutorial {
             SettingsMenu(isLargerButtons: Binding(get: { viewModel.isLargerButtons }, set: setLargerButtons),
                          lightPlacement: Binding(get: { lightDock.placement }, set: chooseLightPlacement),
                          showsLightPlacement: isStacked,
+                         size: size,
                          onAddToLockScreen: { viewModel.showShortcutGuide(fromPrompt: false) }) {
                 viewModel.select(.face)
                 viewModel.setLightMode(.off)
@@ -209,7 +250,7 @@ struct MirrorView: View {
     @ToolbarContentBuilder
     private var settingsToolbar: some ToolbarContent {
         if isStacked {
-            ToolbarItem(placement: .topBarTrailing) { settingsMenu }
+            ToolbarItem(placement: .topBarTrailing) { settingsMenu() }
         }
     }
     

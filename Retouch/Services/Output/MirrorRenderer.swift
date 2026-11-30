@@ -59,11 +59,11 @@ final class MirrorRenderer {
         }
     }
 
-        func render(_ frame: CIImage, zoom: ZoomState, stabilization: CGSize = .zero, faceLock: FaceLockPose? = nil,
-                    commandBuffer: MTLCommandBuffer) {
+    func render(_ frame: CIImage, zoom: ZoomState, stabilization: CGSize = .zero, faceLock: FaceLockPose? = nil,
+                commandBuffer: MTLCommandBuffer, commits: Bool = true) {
         let (layer, size, pointScale) = lock.withLock { (self.layer, drawableSize, self.pointScale) }
         guard let layer, let context, size.width > 0, size.height > 0 else {
-            commandBuffer.commit()
+            if commits { commandBuffer.commit() }
             return
         }
         let isLandscape = frame.extent.width > frame.extent.height
@@ -92,16 +92,16 @@ final class MirrorRenderer {
             guard let drawable = layer.nextDrawable(),
                   makeupLook.encode(source: target, into: drawable.texture,
                                     zoom: Float(zoom.scale), commandBuffer: commandBuffer) else {
-                commandBuffer.commit()
+                if commits { commandBuffer.commit() }
                 return
             }
             commandBuffer.present(drawable)
-            commandBuffer.commit()
+            if commits { commandBuffer.commit() }
             return
         }
 
         guard let drawable = layer.nextDrawable() else {
-            commandBuffer.commit()
+            if commits { commandBuffer.commit() }
             return
         }
         let destination = CIRenderDestination(mtlTexture: drawable.texture, commandBuffer: commandBuffer)
@@ -109,7 +109,7 @@ final class MirrorRenderer {
         destination.colorSpace = colorSpace
         _ = try? context.startTask(toRender: image, to: destination)
         commandBuffer.present(drawable)
-        commandBuffer.commit()
+        if commits { commandBuffer.commit() }
     }
 
     static func lockedPlacement(_ pose: FaceLockPose, extent: CGRect, fill: CGFloat,

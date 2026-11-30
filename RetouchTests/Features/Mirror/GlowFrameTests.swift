@@ -166,4 +166,57 @@ struct GlowFrameTests {
     @Test func rampClampsLevels() {
         #expect(GlowFrame.rampDuration(from: -1, to: 2) == GlowFrame.fullRiseDuration)
     }
+
+    @Test func splitHoleScaleStartsClearAndClosesInWithProgress() {
+        let topPane = CGSize(width: 600, height: 420)
+        #expect(GlowFrame.splitHoleScale(in: topPane, progress: 0, isOverall: false) == CGSize(width: 1, height: 1))
+        let mid = GlowFrame.splitHoleScale(in: topPane, progress: 0.5, isOverall: false)
+        let full = GlowFrame.splitHoleScale(in: topPane, progress: 1, isOverall: false)
+        #expect(mid.width < 1 && mid.width > full.width)
+        #expect(mid.height < 1 && mid.height > full.height)
+    }
+
+    @Test func splitHoleScaleClampsProgressAndHandlesZeroSize() {
+        let pane = CGSize(width: 420, height: 600)
+        #expect(GlowFrame.splitHoleScale(in: .zero, progress: 1, isOverall: true) == CGSize(width: 1, height: 1))
+        #expect(GlowFrame.splitHoleScale(in: pane, progress: 3, isOverall: false)
+                == GlowFrame.splitHoleScale(in: pane, progress: 1, isOverall: false))
+        #expect(GlowFrame.splitHoleScale(in: pane, progress: -1, isOverall: false) == CGSize(width: 1, height: 1))
+    }
+
+    @Test(arguments: [CGSize(width: 600, height: 420), CGSize(width: 420, height: 600), CGSize(width: 339, height: 466)])
+    func splitHoleLeavesGenerousClearViewingArea(pane: CGSize) {
+        let hole = GlowFrame.splitHoleScale(in: pane, progress: 1, isOverall: false)
+        #expect(hole.width * hole.height >= 0.65)
+        #expect(hole.width < 1)
+        #expect(hole.height < 1)
+    }
+
+    @Test func splitBlurRadiusScalesAndClampsWithinBounds() {
+        #expect(GlowFrame.splitBlurRadius(in: .zero) == GlowFrame.splitMinBlurRadius)
+        #expect(GlowFrame.splitBlurRadius(in: CGSize(width: 100, height: 100)) == GlowFrame.splitMinBlurRadius)
+        #expect(GlowFrame.splitBlurRadius(in: CGSize(width: 1000, height: 1000)) == GlowFrame.splitMaxBlurRadius)
+        let mid = GlowFrame.splitBlurRadius(in: CGSize(width: 600, height: 350))
+        #expect(mid >= GlowFrame.splitMinBlurRadius && mid <= GlowFrame.splitMaxBlurRadius)
+    }
+
+    @Test func openHoleScaleDecreasesEdgeRelativeToClassicWindowInLandscapeAndPortrait() {
+        let portrait = CGSize(width: 600, height: 840)
+        let landscape = CGSize(width: 840, height: 600)
+
+        let openPortrait = GlowFrame.openHoleScale(in: portrait, progress: 1, isOverall: false)
+        let openLandscape = GlowFrame.openHoleScale(in: landscape, progress: 1, isOverall: false)
+        let classicLandscape = GlowFrame.holeScale(in: landscape, progress: 1, isOverall: false)
+
+        #expect(openPortrait.width > 0.8 && openPortrait.height > 0.75)
+        #expect(openLandscape.width > classicLandscape.width)
+        #expect(openLandscape.width * openLandscape.height >= 0.65)
+        #expect(GlowFrame.openHoleScale(in: .zero, progress: 1, isOverall: true) == CGSize(width: 1, height: 1))
+        #expect(GlowFrame.openHoleScale(in: portrait, progress: 0, isOverall: false) == CGSize(width: 1, height: 1))
+    }
+
+    @Test func openCornerRadiusScalesWithShortSideOfHole() {
+        let hole = CGSize(width: 720, height: 470)
+        #expect(isClose(GlowFrame.openCornerRadius(in: hole), 470 * GlowFrame.openRingCornerFraction))
+    }
 }

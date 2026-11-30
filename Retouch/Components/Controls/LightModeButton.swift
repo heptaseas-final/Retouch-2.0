@@ -33,7 +33,7 @@ struct LightModeButton: View {
         stack
         .accessibilityElement(children: .contain)
         .padding(.horizontal, axis == .vertical ? 6 : inset)
-        .padding(.vertical, axis == .vertical ? inset : 6)
+        .padding(.vertical, inset)
         .controlGlass()
         .frame(width: size, height: size, alignment: axis == .vertical ? .bottom : .leading)
         .scaleEffect(isLifted && !reduceMotion ? 1.12 : 1)

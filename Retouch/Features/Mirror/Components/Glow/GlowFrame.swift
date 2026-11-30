@@ -4,6 +4,13 @@ nonisolated enum GlowFrame {
     static let cameraAspect: CGFloat = 3.0 / 4.0
     static let sideLightWidth: CGFloat = 24
     static let holeCornerRadius: CGFloat = 24
+    static let splitRingInsetFraction: CGFloat = 0.09
+    static let splitBlurFraction: CGFloat = 0.055
+    static let splitMinBlurRadius: CGFloat = 14
+    static let splitMaxBlurRadius: CGFloat = 24
+    static let openRingHorizontalInsetFraction: CGFloat = 0.068
+    static let openRingVerticalInsetFraction: CGFloat = 0.105
+    static let openRingCornerFraction: CGFloat = 0.34
     static let glowStartLevel = 0.02
     static let fullRiseDuration = 0.8
     static let fullFallDuration = 0.5
@@ -66,6 +73,35 @@ nonisolated enum GlowFrame {
         let t = isOverall ? 1 : min(max(progress, 0), 1)
         return CGSize(width: 1 + (frame.width / size.width - 1) * t,
                       height: 1 + (frame.height / size.height - 1) * t)
+    }
+
+    static func splitHoleScale(in size: CGSize, progress: CGFloat, isOverall: Bool) -> CGSize {
+        guard size.width > 0, size.height > 0 else { return CGSize(width: 1, height: 1) }
+        let inset = min(size.width, size.height) * splitRingInsetFraction
+        let targetWidth = max(size.width - 2 * inset, 0) / size.width
+        let targetHeight = max(size.height - 2 * inset, 0) / size.height
+        let t = isOverall ? 1 : min(max(progress, 0), 1)
+        return CGSize(width: 1 + (targetWidth - 1) * t,
+                      height: 1 + (targetHeight - 1) * t)
+    }
+
+    static func splitBlurRadius(in size: CGSize) -> CGFloat {
+        let shortSide = min(size.width, size.height)
+        guard shortSide > 0 else { return splitMinBlurRadius }
+        return min(max(shortSide * splitBlurFraction, splitMinBlurRadius), splitMaxBlurRadius)
+    }
+
+    static func openHoleScale(in size: CGSize, progress: CGFloat, isOverall: Bool) -> CGSize {
+        guard size.width > 0, size.height > 0 else { return CGSize(width: 1, height: 1) }
+        let targetWidth = max(1 - 2 * openRingHorizontalInsetFraction, 0)
+        let targetHeight = max(1 - 2 * openRingVerticalInsetFraction, 0)
+        let t = isOverall ? 1 : min(max(progress, 0), 1)
+        return CGSize(width: 1 + (targetWidth - 1) * t,
+                      height: 1 + (targetHeight - 1) * t)
+    }
+
+    static func openCornerRadius(in holeSize: CGSize) -> CGFloat {
+        min(holeSize.width, holeSize.height) * openRingCornerFraction
     }
 
     private static func fillScale(for size: CGSize) -> CGFloat {

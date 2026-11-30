@@ -30,6 +30,7 @@ final class AppContainer {
         shortcutPrompt = ShortcutPromptService(store: ShortcutPromptStore(), controls: ControlPlacementService())
         mirrorViewModel = MirrorViewModel(camera: camera, lighting: lighting, zoom: zoom,
                                           zoomStore: zoomStore, renderer: pipeline.renderer,
+                                          fullFaceRenderer: pipeline.fullFaceRenderer,
                                           settings: MirrorSettingsStore(), analytics: analytics,
                                           shortcutPrompt: shortcutPrompt)
         clipRecording = ClipRecordingService(writer: ClipWriter(commandQueue: pipeline.queue))
