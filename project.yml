@@ -13,8 +13,8 @@ settings:
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
-    MARKETING_VERSION: 2.2.0
-    CURRENT_PROJECT_VERSION: 2
+    MARKETING_VERSION: 2.2.1
+    CURRENT_PROJECT_VERSION: 1
     VERSIONING_SYSTEM: apple-generic
     
 
@@ -78,6 +78,8 @@ targets:
       properties:
         com.apple.developer.associated-appclip-app-identifiers:
           - $(AppIdentifierPrefix)bsd.iosda.Retouch.Clip
+        com.apple.developer.associated-domains:
+          - appclips:retouch-mirror.vercel.app
 
   RetouchTests:
     type: bundle.unit-test
@@ -139,6 +141,8 @@ targets:
         com.apple.developer.on-demand-install-capable: true
         com.apple.developer.parent-application-identifiers:
           - $(AppIdentifierPrefix)bsd.iosda.Retouch
+        com.apple.developer.associated-domains:
+          - appclips:retouch-mirror.vercel.app
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: bsd.iosda.Retouch.Clip
