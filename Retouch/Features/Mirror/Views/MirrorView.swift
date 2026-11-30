@@ -14,7 +14,8 @@ struct MirrorView: View {
     @State var dockSlotCenter: CGPoint = .zero
     @State var layout: MirrorLayout = .stacked
     @State private var viewSize: CGSize = .zero
-    @State private var hingePosture: MirrorHingePosture = .closed
+    @State private var sideInset: CGFloat = 0
+    @State private var hingePosture: MirrorHingePosture?
     @State private var isPickerFullWidth = false
     @State private var dockBeforeFullWidth: LightDock?
     private let showsControls: Bool
@@ -39,7 +40,7 @@ struct MirrorView: View {
                 ZoomableCameraPreview(viewModel: viewModel, announcesZoom: showsControls, splitLayout: splitLayout)
                     .accessibilityHidden(isClipPreviewing)
                 MirrorGlowLayer(viewModel: viewModel, splitLayout: splitLayout,
-                                usesOpenRingLight: hingePosture.isInnerDisplay)
+                                usesOpenRingLight: hingePosture?.isInnerDisplay == true)
                 cameraStateOverlay
                     .accessibilityHidden(isClipPreviewing || !hasStateOverlayContent)
                 if showsControls, viewModel.cameraState != .failed {
@@ -52,6 +53,8 @@ struct MirrorView: View {
                       .accessibilityHidden(isClipPreviewing)
                   }
                   sideLightButton
+                      .accessibilityHidden(isClipPreviewing)
+                  duoClosedSettings
                       .accessibilityHidden(isClipPreviewing)
                   controlRail
                       .accessibilityHidden(isClipPreviewing)
@@ -69,6 +72,7 @@ struct MirrorView: View {
             viewSize = size
             layout = MirrorLayout.resolve(size: size)
         }
+        .onGeometryChange(for: CGFloat.self) { max($0.safeAreaInsets.leading, $0.safeAreaInsets.trailing) } action: { sideInset = $0 }
         .onHingePostureChange { hingePosture = $0 }
         .animation(.easeInOut, value: showsControls)
         .task { await viewModel.start() }
@@ -112,9 +116,13 @@ struct MirrorView: View {
         MirrorLayout.usesOpenRail(size: viewSize, posture: hingePosture)
     }
 
+    var isDuoClosedPortrait: Bool {
+        MirrorLayout.usesClosedPortraitBar(size: viewSize, sideInset: sideInset)
+    }
+
     private var splitLayout: MirrorSplitLayout {
         MirrorSplitLayout.resolve(
-            isHalfOpen: hingePosture.isHalfOpen,
+            isHalfOpen: hingePosture?.isHalfOpen == true,
             isFullFaceSelected: viewModel.selectedPart == .smile,
             size: viewSize
         )
@@ -171,6 +179,15 @@ struct MirrorView: View {
                                   splitLayout: splitLayout,
                                   trailingInset: landscapePickerTrailingInset)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var duoClosedSettings: some View {
+        if isDuoClosedPortrait {
+            settingsMenu(size: lightButtonSize)
+                .padding(.horizontal, Self.sideMargin)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
         }
     }
 
@@ -251,7 +268,7 @@ struct MirrorView: View {
 
     @ToolbarContentBuilder
     private var settingsToolbar: some ToolbarContent {
-        if isStacked {
+        if isStacked, !isDuoClosedPortrait {
             ToolbarItem(placement: .topBarTrailing) { settingsMenu() }
         }
     }

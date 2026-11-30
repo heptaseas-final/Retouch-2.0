@@ -17,14 +17,19 @@ nonisolated enum MirrorLayout: Equatable, Sendable {
         return edge
     }
 
-    static func usesOpenRail(size: CGSize, posture: MirrorHingePosture) -> Bool {
+    static func usesOpenRail(size: CGSize, posture: MirrorHingePosture?) -> Bool {
         guard posture == .fullyOpen else { return false }
         return resolve(size: size).railEdge != nil
+    }
+
+    static func usesClosedPortraitBar(size: CGSize, sideInset: CGFloat) -> Bool {
+        resolve(size: size) == .stacked && sideInset >= MirrorLayoutConfig.sideBarMinInset
     }
 }
 
 nonisolated enum MirrorLayoutConfig {
     static let landscapeMinShortSide: CGFloat = 450
+    static let sideBarMinInset: CGFloat = 40
     static let railMargin: CGFloat = 16
     static let railSpacing: CGFloat = 16
     static let railPickerLength: CGFloat = 233
@@ -120,19 +125,14 @@ extension GeometryProxy {
 
 extension View {
     @ViewBuilder
-    func onHingePostureChange(_ action: @escaping (MirrorHingePosture) -> Void) -> some View {
+    func onHingePostureChange(_ action: @escaping (MirrorHingePosture?) -> Void) -> some View {
         if #available(iOS 27.1, *) {
             onHingeChange { _, newContext in
-                let status = newContext.hinge?.status
-                let posture: MirrorHingePosture
-                if status == .partiallyOpen {
-                    posture = .halfOpen
-                } else if status == .fullyOpen {
-                    posture = .fullyOpen
-                } else {
-                    posture = .closed
-                }
-                action(posture)
+                action(newContext.hinge.map { hinge in
+                    if hinge.status == .partiallyOpen { return MirrorHingePosture.halfOpen }
+                    if hinge.status == .fullyOpen { return MirrorHingePosture.fullyOpen }
+                    return MirrorHingePosture.closed
+                })
             }
         } else {
             self
