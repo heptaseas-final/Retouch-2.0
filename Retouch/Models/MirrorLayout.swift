@@ -17,4 +17,7 @@ enum MirrorLayout: Equatable {
 
 enum MirrorLayoutConfig {
     static let railAspect: CGFloat = 0.62
+    static let railMargin: CGFloat = 16
+    static let railSpacing: CGFloat = 16
+    static let railBottomInset: CGFloat = 8
 }

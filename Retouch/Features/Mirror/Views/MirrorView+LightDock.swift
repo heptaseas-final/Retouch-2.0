@@ -3,13 +3,13 @@ import SwiftUI
 extension MirrorView {
     private static let dockZoneHeight: CGFloat = 120
 
-    private var lightButtonSize: CGFloat {
+    var lightButtonSize: CGFloat {
         LargerButtons.controlSize(isLarger: isLargerButtons, typeSize: typeSize)
     }
 
     @ViewBuilder
     var sideLightButton: some View {
-        if case let .side(edge) = lightDock {
+        if layout == .stacked, case let .side(edge) = lightDock {
             GeometryReader { geo in
                 let size = lightButtonSize
                 let half = Self.sideMargin + size / 2

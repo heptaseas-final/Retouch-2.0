@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsMenu: View {
     @Binding var isLargerButtons: Bool
     @Binding var lightPlacement: LightPlacement
+    var showsLightPlacement = true
     let onAddToLockScreen: () -> Void
     let onReplayTutorial: () -> Void
 
@@ -17,9 +18,11 @@ struct SettingsMenu: View {
             Section("Customize Settings") {
                 Toggle("Larger Buttons", systemImage: "arrow.down.left.and.arrow.up.right", isOn: largerButtonsSelection)
             }
-            Section("Light Button") {
-                ForEach(LightPlacement.allCases, id: \.self) { placement in
-                    Toggle(placement.title, systemImage: placement.symbol, isOn: selection(placement))
+            if showsLightPlacement {
+                Section("Light Button") {
+                    ForEach(LightPlacement.allCases, id: \.self) { placement in
+                        Toggle(placement.title, systemImage: placement.symbol, isOn: selection(placement))
+                    }
                 }
             }
         } label: {
