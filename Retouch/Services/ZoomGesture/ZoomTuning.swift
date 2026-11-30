@@ -234,7 +234,12 @@ nonisolated struct ZoomTuning {
     static let gripStraightKeepMin: CGFloat = 1.85
     static let gripThumbKeepMax: CGFloat = 1.0
 
+    #if APPCLIP
+    static let faceLockEnabled = false
+    #else
     static let faceLockEnabled = true
+    #endif
+
     static let faceLockHistoryFrames = 30
     static let faceLockTrackTau: TimeInterval = 0.3
     static let faceLockSnapTau: TimeInterval = 0.05
@@ -272,6 +277,7 @@ nonisolated struct ZoomTuning {
     static let faceLockFillBlur: CGFloat = 0.03
     static let faceLockFillFeather: CGFloat = 0.04
     static let faceLockMaxPinch: CGFloat = 1.01
+    static let faceLockMatchRadius: CGFloat = 0.75
 
     static let trackEnabled: Bool = true
     static let trackInvertX: Bool = false

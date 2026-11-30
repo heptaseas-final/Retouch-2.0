@@ -168,7 +168,12 @@ enum OnboardingStep: CaseIterable {
     }
 
     var next: OnboardingStep? {
+        #if APPCLIP
+        let skipped: [OnboardingStep] = [.needLight, .tapForWarm, .tapForCool, .tapForWhite, .tapToTurnOff]
+        let all = Self.allCases.filter { !skipped.contains($0) }
+        #else
         let all = Self.allCases
+        #endif
         guard let index = all.firstIndex(of: self), index + 1 < all.count else { return nil }
         return all[index + 1]
     }

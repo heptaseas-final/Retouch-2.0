@@ -65,3 +65,13 @@ nonisolated extension FacePart {
         }
     }
 }
+
+extension FacePart {
+    static var pickerCases: [FacePart] {
+        #if APPCLIP
+        return allCases.filter { $0 != .smile }
+        #else
+        return allCases
+        #endif
+    }
+}
