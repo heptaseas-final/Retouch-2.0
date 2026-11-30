@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum MirrorLayout: Equatable {
+nonisolated enum MirrorLayout: Equatable, Sendable {
     case stacked
     case rail(edge: HorizontalEdge)
 
@@ -15,7 +15,7 @@ enum MirrorLayout: Equatable {
     }
 }
 
-enum MirrorLayoutConfig {
+nonisolated enum MirrorLayoutConfig {
     static let railAspect: CGFloat = 0.62
     static let railMargin: CGFloat = 16
     static let railSpacing: CGFloat = 16
