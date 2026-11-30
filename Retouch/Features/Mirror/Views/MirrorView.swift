@@ -40,12 +40,14 @@ struct MirrorView: View {
                 cameraStateOverlay
                     .accessibilityHidden(isClipPreviewing || !hasStateOverlayContent)
                 if showsControls, viewModel.cameraState != .failed {
-                  VStack(spacing: 12) {
-                      Spacer()
-                      controls
-                          .transition(.opacity)
+                  if isStacked {
+                      VStack(spacing: 12) {
+                          Spacer()
+                          controls
+                              .transition(.opacity)
+                      }
+                      .accessibilityHidden(isClipPreviewing)
                   }
-                  .accessibilityHidden(isClipPreviewing)
                   sideLightButton
                       .accessibilityHidden(isClipPreviewing)
                   controlRail
@@ -99,8 +101,6 @@ struct MirrorView: View {
 
     private var isStacked: Bool { layout == .stacked }
 
-    private var railInset: CGFloat { lightButtonSize + MirrorLayoutConfig.railMargin }
-
     private var controls: some View {
         VStack {
             Spacer()
@@ -109,19 +109,17 @@ struct MirrorView: View {
                 part: Binding(get: { viewModel.selectedPart }, set: viewModel.select),
                 lightMode: Binding(get: { viewModel.lightMode }, set: viewModel.setLightMode),
                 swipe: pickerSwipe,
-                isLightDocked: isStacked && !isAppClip && lightDock == .docked,
+                isLightDocked: !isAppClip && lightDock == .docked,
                 lightOffset: lightDock == .docked ? lightDrag : .zero,
                 onLightLiftDrag: liftDragChanged,
                 onLightLiftEnd: liftEnded,
                 lightMoveActions: moveActions(from: .docked),
                 onLightSlotCenter: { dockSlotCenter = $0 },
-                isOverallOn: isStacked ? Binding(get: { viewModel.isOverallOn }, set: viewModel.setOverall) : nil,
+                isOverallOn: Binding(get: { viewModel.isOverallOn }, set: viewModel.setOverall),
                 expandsPicker: true
             )
         }
         .padding(.horizontal, 16)
-        .padding(.leading, layout.railEdge == .leading ? railInset : 0)
-        .padding(.trailing, layout.railEdge == .trailing ? railInset : 0)
         .padding(.bottom, 8)
     }
 
@@ -129,8 +127,10 @@ struct MirrorView: View {
     private var controlRail: some View {
         if let edge = layout.railEdge {
             CameraControlRail(
+                part: Binding(get: { viewModel.selectedPart }, set: viewModel.select),
                 lightMode: Binding(get: { viewModel.lightMode }, set: viewModel.setLightMode),
                 isOverallOn: Binding(get: { viewModel.isOverallOn }, set: viewModel.setOverall),
+                swipe: pickerSwipe,
                 edge: edge
             )
         }
@@ -175,7 +175,7 @@ struct MirrorView: View {
     @ToolbarContentBuilder
     private var settingsToolbar: some ToolbarContent {
         if !isAppClip, showsControls, viewModel.permission != .denied, let onReplayTutorial {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: isStacked ? .topBarTrailing : .topBarLeading) {
                 SettingsMenu(isLargerButtons: Binding(get: { viewModel.isLargerButtons }, set: setLargerButtons),
                              lightPlacement: Binding(get: { lightDock.placement }, set: chooseLightPlacement),
                              showsLightPlacement: isStacked,

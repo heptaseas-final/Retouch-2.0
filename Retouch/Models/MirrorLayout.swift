@@ -5,8 +5,12 @@ nonisolated enum MirrorLayout: Equatable, Sendable {
     case rail(edge: HorizontalEdge)
 
     static func resolve(size: CGSize, safeArea: EdgeInsets) -> MirrorLayout {
-        guard size.height > 0, size.width / size.height >= MirrorLayoutConfig.railAspect else { return .stacked }
+        guard size.width > size.height else { return .stacked }
         return .rail(edge: safeArea.leading > safeArea.trailing ? .leading : .trailing)
+    }
+
+    static func allowsLandscape(screenSize: CGSize) -> Bool {
+        min(screenSize.width, screenSize.height) >= MirrorLayoutConfig.landscapeMinShortSide
     }
 
     var railEdge: HorizontalEdge? {
@@ -16,8 +20,10 @@ nonisolated enum MirrorLayout: Equatable, Sendable {
 }
 
 nonisolated enum MirrorLayoutConfig {
-    static let railAspect: CGFloat = 0.62
+    static let landscapeMinShortSide: CGFloat = 500
     static let railMargin: CGFloat = 16
     static let railSpacing: CGFloat = 16
-    static let railBottomInset: CGFloat = 8
+    static let railPickerLength: CGFloat = 233
+    static let railPickerPadding: CGFloat = 20
+    static let railPickerExpandedHeight: CGFloat = 66
 }
