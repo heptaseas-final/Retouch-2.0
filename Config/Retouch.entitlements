@@ -6,5 +6,9 @@
 	<array>
 		<string>$(AppIdentifierPrefix)bsd.iosda.Retouch.Clip</string>
 	</array>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>appclips:retouch-mirror.vercel.app</string>
+	</array>
 </dict>
 </plist>
