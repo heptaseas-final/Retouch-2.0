@@ -126,13 +126,27 @@ struct MirrorView: View {
     @ViewBuilder
     private var controlRail: some View {
         if let edge = layout.railEdge {
-            CameraControlRail(
-                part: Binding(get: { viewModel.selectedPart }, set: viewModel.select),
-                lightMode: Binding(get: { viewModel.lightMode }, set: viewModel.setLightMode),
-                isOverallOn: Binding(get: { viewModel.isOverallOn }, set: viewModel.setOverall),
-                swipe: pickerSwipe,
-                edge: edge
-            )
+            CameraControlRail(part: Binding(get: { viewModel.selectedPart }, set: viewModel.select),
+                              swipe: pickerSwipe, edge: edge)
+            landscapeBar
+        }
+    }
+
+    private var landscapeBar: some View {
+        VStack {
+            Spacer()
+            HStack(spacing: 20) {
+                OverallViewButton(isOn: Binding(get: { viewModel.isOverallOn }, set: viewModel.setOverall),
+                                  size: lightButtonSize)
+                if !isAppClip {
+                    LightModeButton(mode: Binding(get: { viewModel.lightMode }, set: viewModel.setLightMode),
+                                    size: lightButtonSize, axis: .horizontal)
+                }
+                Spacer()
+                settingsMenu
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
         }
     }
 
@@ -172,25 +186,30 @@ struct MirrorView: View {
         #endif
     }
     
+    @ViewBuilder
+    private var settingsMenu: some View {
+        if !isAppClip, showsControls, viewModel.permission != .denied, let onReplayTutorial {
+            SettingsMenu(isLargerButtons: Binding(get: { viewModel.isLargerButtons }, set: setLargerButtons),
+                         lightPlacement: Binding(get: { lightDock.placement }, set: chooseLightPlacement),
+                         showsLightPlacement: isStacked,
+                         onAddToLockScreen: { viewModel.showShortcutGuide(fromPrompt: false) }) {
+                viewModel.select(.face)
+                viewModel.setLightMode(.off)
+                onReplayTutorial()
+            }
+            .popover(isPresented: Binding(get: { viewModel.isShortcutPromptVisible },
+                                          set: { if !$0 { viewModel.snoozeShortcutPrompt() } })) {
+                ShortcutPromptPopover(onShowGuide: { viewModel.showShortcutGuide(fromPrompt: true) },
+                                      onDismissForever: viewModel.dismissShortcutPromptForever)
+                    .onDisappear(perform: viewModel.shortcutPromptDidDisappear)
+            }
+        }
+    }
+
     @ToolbarContentBuilder
     private var settingsToolbar: some ToolbarContent {
-        if !isAppClip, showsControls, viewModel.permission != .denied, let onReplayTutorial {
-            ToolbarItem(placement: isStacked ? .topBarTrailing : .topBarLeading) {
-                SettingsMenu(isLargerButtons: Binding(get: { viewModel.isLargerButtons }, set: setLargerButtons),
-                             lightPlacement: Binding(get: { lightDock.placement }, set: chooseLightPlacement),
-                             showsLightPlacement: isStacked,
-                             onAddToLockScreen: { viewModel.showShortcutGuide(fromPrompt: false) }) {
-                    viewModel.select(.face)
-                    viewModel.setLightMode(.off)
-                    onReplayTutorial()
-                }
-                .popover(isPresented: Binding(get: { viewModel.isShortcutPromptVisible },
-                                              set: { if !$0 { viewModel.snoozeShortcutPrompt() } })) {
-                    ShortcutPromptPopover(onShowGuide: { viewModel.showShortcutGuide(fromPrompt: true) },
-                                          onDismissForever: viewModel.dismissShortcutPromptForever)
-                        .onDisappear(perform: viewModel.shortcutPromptDidDisappear)
-                }
-            }
+        if isStacked {
+            ToolbarItem(placement: .topBarTrailing) { settingsMenu }
         }
     }
     

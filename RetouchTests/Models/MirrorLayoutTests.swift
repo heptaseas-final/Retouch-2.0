@@ -17,8 +17,8 @@ struct MirrorLayoutTests {
         #expect(MirrorLayout.resolve(size: CGSize(width: 840, height: 600), safeArea: noInsets).railEdge != nil)
     }
 
-    @Test func railDefaultsToTrailingWhenInsetsMatch() {
-        #expect(MirrorLayout.resolve(size: CGSize(width: 840, height: 600), safeArea: noInsets) == .rail(edge: .trailing))
+    @Test func railDefaultsToLeadingWhenInsetsMatch() {
+        #expect(MirrorLayout.resolve(size: CGSize(width: 840, height: 600), safeArea: noInsets) == .rail(edge: .leading))
     }
 
     @Test func railFollowsTheReservedEdge() {

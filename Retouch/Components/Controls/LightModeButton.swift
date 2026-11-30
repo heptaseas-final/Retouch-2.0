@@ -13,6 +13,7 @@ struct LightModeButton: View {
     var nextMode: (LightMode) -> LightMode = { $0.next }
 
     var size: CGFloat = 46
+    var axis: Axis = .vertical
     var onLiftDrag: ((CGSize) -> Void)?
     var onLiftEnd: ((CGSize) -> Void)?
     var moveActions: [(label: String, perform: () -> Void)] = []
@@ -29,23 +30,39 @@ struct LightModeButton: View {
     private var circleSize: CGFloat { size - inset * 2 }
 
     var body: some View {
-        VStack(spacing: 16) {
-            if let lightColor = mode.lightColor {
-                indicator(for: lightColor)
-                    .transition(reduceMotion ? .opacity : .scale(scale: 0.5).combined(with: .opacity))
-            }
-            flashButton
-                .accessibilitySortPriority(1)
-        }
+        stack
         .accessibilityElement(children: .contain)
-        .padding(.horizontal, 6)
-        .padding(.vertical, inset)
+        .padding(.horizontal, axis == .vertical ? 6 : inset)
+        .padding(.vertical, axis == .vertical ? inset : 6)
         .controlGlass()
-        .frame(width: size, height: size, alignment: .bottom)
+        .frame(width: size, height: size, alignment: axis == .vertical ? .bottom : .leading)
         .scaleEffect(isLifted && !reduceMotion ? 1.12 : 1)
         .shadow(color: .black.opacity(isLifted ? 0.25 : 0), radius: 12, y: 6)
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.3, dampingFraction: 0.7), value: isLifted)
         .sensoryFeedback(.impact(weight: .medium), trigger: isLifted) { _, lifted in lifted }
+    }
+
+    @ViewBuilder
+    private var stack: some View {
+        if axis == .vertical {
+            VStack(spacing: 16) {
+                colorIndicator
+                flashButton.accessibilitySortPriority(1)
+            }
+        } else {
+            HStack(spacing: 16) {
+                flashButton.accessibilitySortPriority(1)
+                colorIndicator
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var colorIndicator: some View {
+        if let lightColor = mode.lightColor {
+            indicator(for: lightColor)
+                .transition(reduceMotion ? .opacity : .scale(scale: 0.5).combined(with: .opacity))
+        }
     }
 
     private var liftGesture: some Gesture {

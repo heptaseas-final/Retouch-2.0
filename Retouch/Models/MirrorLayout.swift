@@ -6,7 +6,7 @@ nonisolated enum MirrorLayout: Equatable, Sendable {
 
     static func resolve(size: CGSize, safeArea: EdgeInsets) -> MirrorLayout {
         guard size.width > size.height else { return .stacked }
-        return .rail(edge: safeArea.leading > safeArea.trailing ? .leading : .trailing)
+        return .rail(edge: safeArea.trailing > safeArea.leading ? .trailing : .leading)
     }
 
     static func allowsLandscape(screenSize: CGSize) -> Bool {
